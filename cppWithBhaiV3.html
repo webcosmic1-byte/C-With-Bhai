@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cpp With Bhai - Saare Videos</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+  body{background:#050a1f;color:#fff;padding:12px}
+  .header{text-align:center;padding:20px 10px;background:linear-gradient(135deg,#0a1a4d,#ffcc00);border-radius:15px;margin-bottom:15px}
+  .header h1{font-size:26px}
+  .header p{margin-top:8px;font-size:14px;color:#e0e0ff}
+  .btn{display:inline-block;margin-top:12px;background:#ff0000;color:#fff;padding:10px 20px;border-radius:50px;text-decoration:none;font-weight:bold}
+  #status{text-align:center;padding:15px;color:#ffcc00;font-size:14px;line-height:1.6}
+  #videos{display:grid;grid-template-columns:1fr;gap:18px}
+  @media(min-width:700px){ #videos{grid-template-columns:1fr 1fr} }
+  .card{background:#0d1b3e;border:2px solid #1e3a8a;border-radius:15px;overflow:hidden}
+  .card iframe{width:100%;aspect-ratio:16/9;border:none}
+  .card div{padding:12px}
+  .card h3{font-size:15px;line-height:1.4}
+  .card a{color:#ffcc00;text-decoration:none;font-weight:bold;font-size:13px}
+  .bigplayer{width:100%;aspect-ratio:16/9;border:none;border-radius:15px;margin-top:10px}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>💻 Cpp With Bhai</h1>
+  <p>C++ Seekho Hindi Me, Aasan Bhasha Me!<br>Ep-1 se leke latest tak</p>
+  <a class="btn" href="https://www.youtube.com/@cppwithbhai" target="_blank">▶ Subscribe on YouTube</a>
+</div>
+
+<div id="status">Videos load ho rahe hai... ⏳</div>
+
+<div id="latestBox" style="display:none">
+  <h3 style="text-align:center;margin:10px 0">🔥 Latest Video</h3>
+  <iframe id="latestPlayer" class="bigplayer" src="" allowfullscreen></iframe>
+  <p id="latestTitle" style="text-align:center;margin:10px 0;font-weight:bold"></p>
+</div>
+
+<div id="videos"></div>
+<p style="text-align:center;margin:20px 0"><a href="https://www.youtube.com/@cppwithbhai/videos" target="_blank" style="color:#ffcc00">Saare Videos YouTube Pe Kholo ↗</a></p>
+
+<script>
+// Channel ID seedha likh diya - handle wali API (lemnoslife) bahut baar down rehti hai
+const CHANNEL_ID = 'UCWnAgGM7DKlI2BY2-D0wGfw';
+
+// Video ID nikalne ka sahi tarika
+// Shorts ka link hota hai https://www.youtube.com/shorts/ID
+// Normal video ka https://www.youtube.com/watch?v=ID
+// Dono se 11 character ka ID nikalta hai
+function getVideoId(link){
+  if(!link) return null;
+  const m = link.match(/(?:v=|\/shorts\/|youtu\.be\/|\/embed\/|\/live\/)([A-Za-z0-9_-]{11})/);
+  return m ? m[1] : null;
+}
+
+async function load(){
+  try{
+    const rssUrl = encodeURIComponent('https://www.youtube.com/feeds/videos.xml?channel_id=' + CHANNEL_ID);
+    const r = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${rssUrl}`);
+    const d = await r.json();
+
+    if(!d.items || d.items.length === 0) throw new Error('empty');
+
+    // Sirf wo videos rakho jinka ID sahi mila
+    const items = d.items.filter(v => getVideoId(v.link));
+    if(items.length === 0) throw new Error('no valid id');
+
+    document.getElementById('status').innerHTML = `Total Videos: ${items.length} ✅ | Naya video daalte hi apne aap aa jayega`;
+
+    // Latest video bada player
+    const latestId = getVideoId(items[0].link);
+    document.getElementById('latestPlayer').src = `https://www.youtube.com/embed/${latestId}?rel=0`;
+    document.getElementById('latestTitle').innerText = items[0].title;
+    document.getElementById('latestBox').style.display = 'block';
+
+    document.getElementById('videos').innerHTML = items.map(v=>{
+      const id = getVideoId(v.link);
+      return `<div class="card">
+        <iframe src="https://www.youtube.com/embed/${id}?rel=0" allowfullscreen loading="lazy"></iframe>
+        <div><h3>${v.title}</h3><br><a href="${v.link}" target="_blank">YouTube Pe Kholo ↗</a></div>
+      </div>`
+    }).join('');
+  }catch(e){
+    document.getElementById('status').innerHTML = 'Load nahi hua. Net check karke Refresh karo. <br>Ya <a href="https://www.youtube.com/@cppwithbhai/videos" style="color:#fff">Yahan Click Karke YouTube Pe Dekho →</a>';
+  }
+}
+load();
+</script>
+</body>
+</html>
